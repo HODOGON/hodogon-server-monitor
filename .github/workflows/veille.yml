@@ -1,0 +1,33 @@
+name: Veille
+on:
+  schedule:
+    # Toutes les dix minutes, jamais à l'heure pile (moment où GitHub retarde ou saute le plus de passages).
+    - cron: '7-59/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: veille
+  cancel-in-progress: false
+jobs:
+  veille:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Contrôler les serveurs
+        run: node veille.mjs --github
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PREVENIR: ${{ vars.PREVENIR || github.repository_owner }}
+      # Sans aucun changement pendant 60 jours, GitHub éteint les passages programmés d'un dépôt public.
+      - name: Rester actif
+        if: always()
+        run: |
+          if [ "$(( $(date +%s) - $(git log -1 --format=%ct) ))" -gt 2592000 ]; then
+            date -u +%F > dernier-controle.txt
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add dernier-controle.txt && git commit -m "Toujours actif" && git push
+          fi
