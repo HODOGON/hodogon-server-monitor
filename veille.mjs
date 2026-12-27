@@ -95,13 +95,14 @@ export async function report(down, request, assignee) {
   return what;
 }
 
-function github() {
+/** L'API de GitHub, avec la clé que GitHub prête à chaque passage. */
+export function github() {
   const {GITHUB_REPOSITORY: repository, GITHUB_TOKEN: token} = process.env;
-  if (!repository || !token) throw new Error('--github ne sert que dans GitHub Actions.');
+  if (!repository || !token) throw new Error('Ne sert que dans GitHub Actions.');
   return async (method, path, body) => {
     const answer = await fetch(`https://api.github.com/repos/${repository}${path}`, {method, headers: {Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'hodogon-server-monitor'}, body: body && JSON.stringify(body)});
     if (!answer.ok) throw new Error(`GitHub : ${method} ${path.split('?')[0]} ${answer.status}`);
-    return answer.json();
+    const text = await answer.text(); return text ? JSON.parse(text) : null;
   };
 }
 

@@ -1,0 +1,21 @@
+name: Relais
+# Attend dix minutes, puis lance le relais suivant et la veille (relais.mjs). Tout arrêter : désactiver « Relais » puis « Veille ».
+on:
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+jobs:
+  relais:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # L'attente est une règle de l'environnement (Settings, Environments, « Wait timer » : 10) : aucune machine ne tourne pendant ce temps.
+    environment:
+      name: dix-minutes
+      deployment: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Passer le relais
+        run: node relais.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
