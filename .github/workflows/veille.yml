@@ -2,7 +2,8 @@ name: Veille
 on:
   schedule:
     # Toutes les dix minutes, jamais à l'heure pile (moment où GitHub retarde ou saute le plus de passages).
-    - cron: '7-59/10 * * * *'
+    # Le dernier auteur de cette ligne doit être le propriétaire du dépôt, sinon GitHub peut ne jamais la lancer.
+    - cron: '4-59/10 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
